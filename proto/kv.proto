@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package dkv;
+
+service KvService {
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Del(DelRequest) returns (DelResponse);
+}
+
+service RaftService {
+  rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse);
+  rpc AppendEntries(AppendEntriesRequest) returns (AppendEntriesResponse);
+}
+
+service ShardControllerService {
+  rpc RouteKey(RouteKeyRequest) returns (RouteKeyResponse);
+  rpc GetConfig(GetConfigRequest) returns (GetConfigResponse);
+  rpc JoinNode(JoinNodeRequest) returns (ConfigMutationResponse);
+  rpc LeaveNode(LeaveNodeRequest) returns (ConfigMutationResponse);
+  rpc MoveShard(MoveShardRequest) returns (ConfigMutationResponse);
+}
+
+message GetRequest {
+  string key = 1;
+}
+
+message GetResponse {
+  bool found = 1;
+  string value = 2;
+  string leader_id = 3;
+  bool ok = 4;
+}
+
+message PutRequest {
+  string key = 1;
+  string value = 2;
+}
+
+message PutResponse {
+  bool ok = 1;
+  string leader_id = 2;
+  string message = 3;
+}
+
+message DelRequest {
+  string key = 1;
+}
+
+message DelResponse {
+  bool ok = 1;
+  string leader_id = 2;
+  string message = 3;
+}
+
+message LogEntry {
+  uint64 term = 1;
+  uint64 index = 2;
+  string command = 3;
+}
+
+message RequestVoteRequest {
+  uint64 term = 1;
+  string candidate_id = 2;
+  uint64 last_log_index = 3;
+  uint64 last_log_term = 4;
+}
+
+message RequestVoteResponse {
+  uint64 term = 1;
+  bool vote_granted = 2;
+}
+
+message AppendEntriesRequest {
+  uint64 term = 1;
+  string leader_id = 2;
+  uint64 prev_log_index = 3;
+  uint64 prev_log_term = 4;
+  repeated LogEntry entries = 5;
+  uint64 leader_commit = 6;
+}
+
+message AppendEntriesResponse {
+  uint64 term = 1;
+  bool success = 2;
+  uint64 match_index = 3;
+}
+
+message RouteKeyRequest {
+  string key = 1;
+}
+
+message RouteKeyResponse {
+  bool ok = 1;
+  uint32 shard_id = 2;
+  string node_id = 3;
+  string address = 4;
+  string message = 5;
+  uint64 config_version = 6;
+}
+
+message GetConfigRequest {}
+
+message ShardAssignment {
+  uint32 shard_id = 1;
+  string node_id = 2;
+  string address = 3;
+}
+
+message GetConfigResponse {
+  bool ok = 1;
+  uint64 config_version = 2;
+  uint32 num_shards = 3;
+  repeated ShardAssignment assignments = 4;
+  string message = 5;
+}
+
+message JoinNodeRequest {
+  string node_id = 1;
+  string address = 2;
+}
+
+message LeaveNodeRequest {
+  string node_id = 1;
+}
+
+message MoveShardRequest {
+  uint32 shard_id = 1;
+  string to_node_id = 2;
+}
+
+message ConfigMutationResponse {
+  bool ok = 1;
+  uint64 config_version = 2;
+  string message = 3;
+}

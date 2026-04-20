@@ -1,0 +1,10 @@
+function(dkv_enable_sanitizers target_name)
+  if(NOT ENABLE_SANITIZERS)
+    return()
+  endif()
+
+  if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT MSVC)
+    target_compile_options(${target_name} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(${target_name} PRIVATE -fsanitize=address,undefined)
+  endif()
+endfunction()

@@ -1,0 +1,7 @@
+build/
+out/
+.idea/
+.vscode/
+*.swp
+*.log
+compile_commands.json
